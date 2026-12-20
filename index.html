@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GaussianFusion — Continuous Spatiotemporal Infrared–Visible Video Fusion</title>
+  <meta name="description" content="GaussianFusion: Joint Infrared-Visible Video Fusion and Continuous Temporal Interpolation via 2D Gaussian Splatting, Evidence-Routed Geometry, and Hyperbolic Poincaré Refinement." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="ambient-mesh" aria-hidden="true"></div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- Floating Glass Navigation -->
+  <div class="glass-nav-wrap">
+    <nav class="glass-nav" aria-label="Primary Navigation">
+      <a href="#top" class="nav-brand">
+        <span class="brand-orb"></span>
+        <span>GaussianFusion</span>
+      </a>
+      <span class="nav-divider"></span>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#overview" class="active">Overview</a></li>
+        <li><a href="#temporal">Continuous τ</a></li>
+        <li><a href="#qualitative">Benchmarks</a></li>
+        <li><a href="#bfec">BFEC Lab</a></li>
+        <li><a href="#geometry">Geometry &amp; 𝔹²</a></li>
+        <li><a href="#detection">Detection</a></li>
+        <li><a href="#analytics">Analytics</a></li>
+        <li><a href="#figures">Figures</a></li>
+      </ul>
+      <span class="nav-divider"></span>
+      <button class="nav-particle-toggle" id="particle-toggle" type="button" title="Toggle 2D Gaussian Particle Field">
+        <span class="dot"></span>
+        <span>FX</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="page-shell" id="top">
+    <!-- ================================================================
+         HERO SECTION
+         ================================================================ -->
+    <header class="hero" id="overview">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="reveal is-visible">
+            <div class="hero-badge-row">
+              <span class="mono-tag cyan">2D GS + Geometry + Poincaré 𝔹²</span>
+              <span class="mono-tag">Continuous τ ∈ (0, 1)</span>
+              <span class="mono-tag sage">Full-FPS Perception</span>
+            </div>
+
+            <h1 class="hero-title">GaussianFusion</h1>
+            <p class="hero-subtitle">
+              <strong>Joint Infrared–Visible Video Fusion &amp; Continuous Temporal Interpolation</strong>
+              from sparse paired anchors. Rather than dropping visible frames to match low-FPS thermal
+              sensors, GaussianFusion synthesizes ghost-free, high-FPS fused streams at arbitrary
+              timestamps <strong>τ ∈ (0, 1)</strong> for resilient all-weather downstream perception.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#qualitative" class="action-btn primary">
+                <span>Explore Live Demos</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a href="#figures" class="action-btn">
+                <span>Architecture &amp; Figures</span>
+              </a>
+              <a href="#bibtex" class="action-btn">
+                <span>Cite BibTeX</span>
+              </a>
+            </div>
+
+            <div class="hero-kpi-grid">
+              <div class="kpi-tile">
+                <div class="kpi-val cyan" data-count-to="32.55" data-suffix=" dB" data-decimals="2">32.55 dB</div>
+                <div class="kpi-label">30-Clip Multi-τ Mean PSNR (+5.4 dB vs. SOTA)</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-val sage" data-count-to="10.4" data-prefix="+" data-suffix=" pp" data-decimals="1">+10.4 pp</div>
+                <div class="kpi-label">Strict mAP<sub>75</sub> Gain (59.5% vs. 49.1% Hold)</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-val amber" data-count-to="0.0143" data-decimals="4">0.0143</div>
+                <div class="kpi-label">Lowest Temporal Flicker D<sub>2</sub> across 630 frames</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Interactive Curtain Showcase -->
+          <div class="glass-card hero-showcase reveal reveal-delay-1 is-visible">
+            <div class="hero-showcase-top">
+              <div class="hero-showcase-title">
+                <span class="live-pulse"></span>
+                <span>Interactive High-Res Fusion Curtain (640×480)</span>
+              </div>
+              <div class="pill-group" id="hero-baseline-pills">
+                <button class="pill-btn active" data-hero-left="assets/cmp/bus640_low.jpg" data-hero-label="Low-FPS Hold">Low-FPS</button>
+                <button class="pill-btn" data-hero-left="assets/cmp/bus640_cddfuse.jpg" data-hero-label="CDDFuse+warp">CDDFuse</button>
+                <button class="pill-btn" data-hero-left="assets/bfec/bus_vis0.jpg" data-hero-label="Visible Anchor t₀">Visible</button>
+                <button class="pill-btn amber" data-hero-left="assets/bfec/bus_ir0.jpg" data-hero-label="Infrared Anchor t₀">Infrared</button>
+              </div>
+            </div>
+
+            <div class="curtain-stage" id="hero-curtain" data-pos="52">
+              <img class="curtain-img" id="hero-right-img" src="assets/cmp/bus640_ours.jpg" alt="GaussianFusion fused output" />
+              <div class="curtain-overlay" id="hero-curtain-overlay">
+                <img class="curtain-img" id="hero-left-img" src="assets/cmp/bus640_low.jpg" alt="Baseline comparison" />
+              </div>
+              <div class="curtain-divider" id="hero-curtain-divider">
+                <div class="curtain-handle">⇄</div>
+              </div>
+              <div class="curtain-label left" id="hero-left-badge">Low-FPS Hold</div>
+              <div class="curtain-label right">GaussianFusion (Ours)</div>
+            </div>
+
+            <div class="hero-showcase-footer">
+              <span class="hero-showcase-note">Drag divider horizontally · Notice sharp calligraphy strokes &amp; thermal passenger inside bus doorway</span>
+              <button class="pill-btn" id="hero-sweep-btn" type="button">Auto Sweep</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Core Technical Contributions -->
+        <div class="contrib-grid">
+          <article class="glass-card contrib-card reveal">
+            <div class="contrib-icon cyan">01</div>
+            <h3>2D Gaussian Splat Synthesis</h3>
+            <p>
+              Combines occlusion-aware CGM, τ-FiLM multi-scale offsets, and CRA anisotropic 2D Gaussian
+              priors with a zero-initialized residual head for continuous arbitrary-τ generation.
+            </p>
+          </article>
+          <article class="glass-card contrib-card reveal reveal-delay-1">
+            <div class="contrib-icon amber">02</div>
+            <h3>BFEC Hard Evidence Routing</h3>
+            <p>
+              Routes flow via hard argmax between visible and infrared reliability evidence—preventing
+              cross-band blur while emitting a Cross-Modal Focus Map to rescue degraded regions.
+            </p>
+          </article>
+          <article class="glass-card contrib-card reveal reveal-delay-2">
+            <div class="contrib-icon indigo">03</div>
+            <h3>Fused-Domain Common-Mode Warp</h3>
+            <p>
+              Applies a single shared residual shift <code>r<sub>c</sub></code> in the fused domain instead of
+              divergent endpoint shifts (<code>r<sub>0</sub> ≠ r<sub>N</sub></code>), eliminating translucent double ghosting.
+            </p>
+          </article>
+          <article class="glass-card contrib-card reveal reveal-delay-3">
+            <div class="contrib-icon sage">04</div>
+            <h3>Poincaré-Ball Sub-Pixel Refiner</h3>
+            <p>
+              Refines motion &amp; occlusion regions inside a bounded hyperbolic disk (<code>R = 0.35 px</code>),
+              modulated by a Forward–Backward cycle geodesic gate <code>g<sub>fb</sub></code>.
+            </p>
+          </article>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         SECTION 1: CONTINUOUS-TAU TEMPORAL STREAM & SLIT-SCAN INSPECTOR
+         ================================================================ -->
+    <section class="section" id="temporal">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-eyebrow">01 · Spatiotemporal Synthesis</div>
+          <h2 class="section-title">Continuous-τ Stream &amp; Slit-Scan Trajectory Lab</h2>
+          <p class="section-desc">
+            Conventional static IVIF pipelines discard intermediate visible frames to synchronize with low-FPS
+            infrared streams, causing temporal aliasing and tracking lag. Scrub continuous query timestamp
+            <strong>τ ∈ [0, 1]</strong> below to observe 2D Gaussian temporal transport and inspect real 9-step
+            slit-scan trajectories (<code>τ: 0.1 → 0.9</code>) across M3SVD and HDO scenes.
+          </p>
+        </div>
+
+        <div class="tau-lab-grid">
+          <!-- Interactive Canvas Continuous-Tau Synthesizer -->
+          <div class="glass-card tau-panel reveal">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Continuous 2D Gaussian Transport vs. Low-FPS Hold</div>
+                <span class="mono-tag cyan" id="tau-status-tag">Query τ = 0.50 · 2D GS Continuous</span>
+              </div>
+              <button class="pill-btn active" id="tau-play-btn" type="button">❚❚ Pause</button>
+            </div>
+
+            <div class="tau-canvas-wrap">
+              <canvas id="tau-sim-canvas"></canvas>
+            </div>
+
+            <div class="tau-controls">
+              <div class="tau-slider-wrap">
+                <div class="tau-slider-meta">
+                  <span>t<sub>0</sub> (Anchor 0)</span>
+                  <span id="tau-readout">τ = 0.500 (Intermediate)</span>
+                  <span>t<sub>N</sub> (Anchor N)</span>
+                </div>
+                <input type="range" class="tech-slider" id="tau-slider" min="0" max="1" step="0.005" value="0.50" />
+              </div>
+              <div class="pill-group" id="tau-speed-pills">
+                <button class="pill-btn active" data-speed="0.22">1×</button>
+                <button class="pill-btn" data-speed="0.45">2×</button>
+                <button class="pill-btn" data-speed="0.10">0.5×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real Slit-Scan Trajectory Inspector -->
+          <div class="glass-card tau-panel reveal reveal-delay-1">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Real 9-Slice Slit-Scan Inspector</div>
+                <span class="mono-tag" id="slit-scene-meta">M3SVD Bus · t = 334 · τ: 0.1 → 0.9</span>
+              </div>
+            </div>
+
+            <div class="pill-group" id="slit-scene-pills">
+              <button class="pill-btn active" data-slit="bus">Bus</button>
+              <button class="pill-btn" data-slit="night">Night</button>
+              <button class="pill-btn" data-slit="street">Street</button>
+              <button class="pill-btn" data-slit="glare">Glare</button>
+            </div>
+
+            <div class="slit-stage fade-stage" id="slit-stage">
+              <div class="slit-box">
+                <img id="slit-full-img" src="assets/cmp/bus_slit_full.jpg" alt="Slit scan reference frame" />
+                <div class="slit-caption">Slit Column Reference</div>
+              </div>
+              <div class="slit-box">
+                <img id="slit-zoom-img" src="assets/cmp/bus_slit_zoom.jpg" alt="9-step temporal slit scan" />
+                <div class="slit-scanline" id="slit-scanline"></div>
+                <div class="slit-caption" id="slit-slice-caption">Slice τ ≈ 0.50 (5/9)</div>
+              </div>
+            </div>
+
+            <p class="hero-showcase-note" style="margin-top:14px; line-height:1.6;">
+              Each vertical strip samples the exact same spatial slit across 9 continuous timestamps
+              (<code>τ = 0.1 … 0.9</code>). Smooth, unbroken diagonal trajectories confirm alias-free
+              motion continuity without temporal stepping or flicker.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2: MULTI-SCENE QUALITATIVE COMPARATOR & OPTICAL LOUPE
+         ================================================================ -->
+    <section class="section" id="qualitative">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-eyebrow">02 · Qualitative Benchmarks</div>
+          <h2 class="section-title">Multi-Scene Comparator &amp; Synchronized 3.6× Optical Loupe</h2>
+          <p class="section-desc">
+            Compare <strong>GaussianFusion</strong> against five competitive fusion baselines
+            (<code>CDDFuse</code>, <code>EMMA</code>, <code>DCEvo†</code>, <code>UniVF†</code>, <code>TemCoCo†</code>),
+            raw anchors, and pseudo-GT across four challenging scenes from <strong>M3SVD</strong> and <strong>HDO</strong>.
+            Switch smoothly between Split Curtain Duel and the 9-Method Matrix with live hover magnification.
+          </p>
+        </div>
+
+        <div class="glass-card cmp-shell reveal">
+          <div class="cmp-toolbar">
+            <div class="pill-group" id="cmp-scene-pills">
+              <button class="pill-btn active" data-scene="bus">M3SVD · Bus (t=334)</button>
+              <button class="pill-btn" data-scene="night">M3SVD · Night (t=222)</button>
+              <button class="pill-btn" data-scene="street">HDO · Street (t=238)</button>
+              <button class="pill-btn" data-scene="glare">HDO · Glare (t=63)</button>
+            </div>
+
+            <div class="pill-group" id="cmp-mode-pills">
+              <button class="pill-btn active" data-mode="duel">Split Curtain Duel</button>
+              <button class="pill-btn" data-mode="matrix">9-Method Matrix + Loupe</button>
+            </div>
+          </div>
+
+          <!-- View Mode A: Split Curtain Duel -->
+          <div class="tab-panel active visible" id="cmp-panel-duel">
+            <div class="cmp-selectors">
+              <div class="method-select-group">
+                <span class="mono-tag">Left Layer</span>
+                <select class="tech-select" id="cmp-left-select" aria-label="Left comparison method"></select>
+              </div>
+              <div class="method-select-group">
+                <span class="mono-tag cyan">Right Layer</span>
+                <select class="tech-select" id="cmp-right-select" aria-label="Right comparison method"></select>
+              </div>
+              <div class="pill-group" id="cmp-res-pills">
+                <button class="pill-btn active" data-res="full">Full Frame</button>
+                <button class="pill-btn" data-res="zoom">3.6× Detail Crop</button>
+              </div>
+            </div>
+
+            <div class="cmp-duel-layout">
+              <div>
+                <div class="curtain-stage" id="cmp-curtain" data-pos="50">
+                  <img class="curtain-img" id="cmp-right-img" src="assets/cmp/bus_ours_full.jpg" alt="Right method output" />
+                  <div class="curtain-overlay" id="cmp-curtain-overlay">
+                    <img class="curtain-img" id="cmp-left-img" src="assets/cmp/bus_cddfuse_full.jpg" alt="Left method output" />
+                  </div>
+                  <div class="curtain-divider" id="cmp-curtain-divider">
+                    <div class="curtain-handle">⇄</div>
+                  </div>
+                  <div class="curtain-label left" id="cmp-left-badge">CDDFuse · 22.47 dB</div>
+                  <div class="curtain-label right" id="cmp-right-badge">Ours · 24.30 dB</div>
+                </div>
+              </div>
+
+              <div class="cmp-zoom-sidebar">
+                <div class="glass-card-subtle zoom-pair-card">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.86rem; font-weight:600;">Synchronized 3.6× Crop</span>
+                    <span class="mono-tag sage" id="cmp-delta-badge">+1.83 dB</span>
+                  </div>
+                  <div class="zoom-pair-grid fade-stage" id="cmp-zoom-pair">
+                    <div class="zoom-thumb">
+                      <img id="cmp-zoom-left" src="assets/cmp/bus_cddfuse_zoom.jpg" alt="Left 3.6x crop" />
+                      <span class="mini-badge" id="cmp-zoom-left-tag">CDDFuse</span>
+                    </div>
+                    <div class="zoom-thumb" style="border-color: rgba(118,178,191,0.45);">
+                      <img id="cmp-zoom-right" src="assets/cmp/bus_ours_zoom.jpg" alt="Right 3.6x crop" />
+                      <span class="mini-badge" id="cmp-zoom-right-tag">Ours</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="glass-card-subtle zoom-pair-card">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.86rem; font-weight:600;">Scene PSNR Ranking</span>
+                    <span class="mono-tag" id="cmp-scene-tag">M3SVD Bus</span>
+                  </div>
+                  <div class="psnr-meter-list" id="cmp-psnr-bars"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View Mode B: 9-Method Matrix + Optical Loupe -->
+          <div class="tab-panel" id="cmp-panel-matrix">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <span class="hero-showcase-note">Hover over any tile to engage the synchronized 2.4× optical loupe · Click any tile to inspect full-size</span>
+              <div class="pill-group" id="matrix-res-pills">
+                <button class="pill-btn active" data-mres="full">Full Frame</button>
+                <button class="pill-btn" data-mres="zoom">3.6× Zoom</button>
+              </div>
+            </div>
+            <div class="matrix-grid fade-stage" id="cmp-matrix-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3: BFEC CROSS-MODAL EVIDENCE ROUTING LAB
+         ================================================================ -->
+    <section class="section" id="bfec">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-eyebrow">03 · Modality Evidence Routing</div>
+          <h2 class="section-title">BFEC Evidence Routing &amp; Focus-Remix Interactive Lab</h2>
+          <p class="section-desc">
+            Soft blending of conflicting visible and thermal optical flows introduces cross-band ghosting.
+            Step through the real 640×480 internal representations of <strong>BFEC</strong>—from raw anchors and
+            frozen RIFE flow to hard argmax evidence routing and the Cross-Modal Focus Map—and blend the focus
+            heatmap live over the fused frame.
+          </p>
+        </div>
+
+        <div class="bfec-layout">
+          <div class="bfec-steps reveal" id="bfec-step-list">
+            <button class="bfec-step-btn active" data-bfec="anchors" type="button">
+              <span class="bfec-step-num">01</span>
+              <div>
+                <div class="bfec-step-title">Sparse Dual-Modal Anchors (t₀, tₙ)</div>
+                <div class="bfec-step-desc">Toggle between Visible and Infrared endpoint anchors captured across a wide temporal gap.</div>
+              </div>
+            </button>
+            <button class="bfec-step-btn" data-bfec="rife" type="button">
+              <span class="bfec-step-num">02</span>
+              <div>
+                <div class="bfec-step-title">Frozen RIFE Base Motion Field</div>
+                <div class="bfec-step-desc">Initial flow prior computed per modality prior to cross-modal reliability arbitration.</div>
+              </div>
+            </button>
+            <button class="bfec-step-btn" data-bfec="evis" type="button">
+              <span class="bfec-step-num">03</span>
+              <div>
+                <div class="bfec-step-title">Visible Flow Evidence (Low in Dark/Glare)</div>
+                <div class="bfec-step-desc">Identifies shadowed interior glass and low-contrast regions where visible motion degrades.</div>
+              </div>
+            </button>
+            <button class="bfec-step-btn" data-bfec="eir" type="button">
+              <span class="bfec-step-num">04</span>
+              <div>
+                <div class="bfec-step-title">Infrared Flow Evidence (High Thermal Contrast)</div>
+                <div class="bfec-step-desc">Thermal radiation highlights hot wheels, engine chassis, and occluded passengers cleanly.</div>
+              </div>
+            </button>
+            <button class="bfec-step-btn" data-bfec="focus" type="button">
+              <span class="bfec-step-num">05</span>
+              <div>
+                <div class="bfec-step-title">Hard Argmax Cross-Modal Focus Map (h)</div>
+                <div class="bfec-step-desc">Discrete routing eliminates cross-band blur and feeds Focus-Remix + CBAM feature gating.</div>
+              </div>
+            </button>
+            <button class="bfec-step-btn" data-bfec="fused" type="button">
+              <span class="bfec-step-num">06</span>
+              <div>
+                <div class="bfec-step-title">Remixed &amp; Synthesized Fused Output</div>
+                <div class="bfec-step-desc">High-frequency visible calligraphy and foliage seamlessly fused with thermal saliency.</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="glass-card bfec-viewer reveal reveal-delay-1">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="bfec-view-title">Sparse Dual-Modal Anchors</div>
+                <span class="mono-tag cyan" id="bfec-view-tag">640×480 Internal Feature Inspection</span>
+              </div>
+              <div class="pill-group" id="bfec-anchor-pills">
+                <button class="pill-btn active" data-anchor="assets/bfec/bus_vis0.jpg">Vis t₀</button>
+                <button class="pill-btn" data-anchor="assets/bfec/bus_visN.jpg">Vis tₙ</button>
+                <button class="pill-btn amber" data-anchor="assets/bfec/bus_ir0.jpg">IR t₀</button>
+                <button class="pill-btn amber" data-anchor="assets/bfec/bus_irN.jpg">IR tₙ</button>
+              </div>
+            </div>
+
+            <div class="bfec-stage">
+              <img id="bfec-base-img" src="assets/bfec/bus_vis0.jpg" alt="BFEC pipeline stage" />
+              <img id="bfec-focus-overlay" class="bfec-focus-overlay" src="assets/bfec/bus_focus.jpg" alt="Focus map overlay" style="opacity:0;" />
+            </div>
+
+            <div class="bfec-blend-bar">
+              <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:220px;">
+                <span class="mono-tag amber">Focus Heatmap Overlay</span>
+                <input type="range" class="tech-slider" id="bfec-overlay-slider" min="0" max="0.85" step="0.01" value="0" style="flex:1;" />
+                <span class="mono-tag" id="bfec-overlay-val">0%</span>
+              </div>
+              <button class="pill-btn" id="bfec-autoplay-btn" type="button">▶ Tour Stages</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4: COMMON-MODE WARP + POINCARE-BALL HYPERBOLIC REFINER
+         ================================================================ -->
+    <section class="section" id="geometry">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-eyebrow">04 · Geometric Fidelity &amp; Hyperbolic Refinement</div>
+          <h2 class="section-title">Fused-Domain Common-Mode Warp &amp; Poincaré-Ball Refiner (𝔹<sub>s</sub>²)</h2>
+          <p class="section-desc">
+            Two architectural breakthroughs eliminate sub-pixel artifacts: warping the fused frame once via a
+            single common-mode shift <code>r<sub>c</sub></code> avoids endpoint de-registration ghosting, while a
+            cycle-gated Poincaré disk refiner applies bounded hyperbolic displacement (<code>R = 0.35 px</code>)
+            strictly inside motion and occlusion zones.
+          </p>
+        </div>
+
+        <div class="geom-grid">
+          <!-- Card A: Stroke-Level Ghosting Curtain -->
+          <div class="glass-card geom-card reveal">
+            <div class="panel-head" style="margin-bottom:0;">
+              <div>
+                <div class="panel-title">Stroke-Level Ghosting Elimination</div>
+                <span class="mono-tag rose">r₀ ≠ rₙ Ghosting</span>
+                <span class="mono-tag sage">Single Shift r<sub>c</sub></span>
+              </div>
+            </div>
+
+            <div class="curtain-stage ghost-curtain-stage" id="ghost-curtain" data-pos="50">
+              <img class="curtain-img" src="assets/cmp/bus_fres_crop.jpg" alt="Single fused-domain shift sharp strokes" />
+              <div class="curtain-overlay" id="ghost-curtain-overlay">
+                <img class="curtain-img" src="assets/cmp/bus_epres_crop.jpg" alt="Endpoint residual double ghosting" />
+              </div>
+              <div class="curtain-divider" id="ghost-curtain-divider">
+                <div class="curtain-handle">⇄</div>
+              </div>
+              <div class="curtain-label left">Endpoint Residual (r₀ ≠ rₙ)</div>
+              <div class="curtain-label right">Ours: Fused Shift (r<sub>c</sub>)</div>
+            </div>
+
+            <div class="ghost-compare-cards">
+              <div class="glass-card-subtle ghost-mini">
+                <img src="assets/cmp/bus_epres_crop.jpg" alt="Endpoint residual crop" />
+                <div class="mono-tag rose" style="margin-bottom:6px;">De-registered Endpoints</div>
+                <p style="font-size:0.78rem; color:var(--text-secondary);">
+                  Independent endpoint residuals <code>r₀ ≠ rₙ</code> cause translucent double-vision across fine calligraphy strokes.
+                </p>
+              </div>
+              <div class="glass-card-subtle ghost-mini" style="border-color:rgba(117,179,156,0.3);">
+                <img src="assets/cmp/bus_fres_crop.jpg" alt="Fused common-mode warp crop" />
+                <div class="mono-tag sage" style="margin-bottom:6px;">Warp Fused Frame ONCE</div>
+                <p style="font-size:0.78rem; color:var(--text-secondary);">
+                  Common-mode displacement <code>r<sub>c</sub></code> shifts the fused representation once, preserving crisp stroke geometry.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card B: Interactive Poincare-Ball & FB Geodesic Gate Simulator -->
+          <div class="glass-card geom-card reveal reveal-delay-1">
+            <div class="panel-head" style="margin-bottom:0;">
+              <div>
+                <div class="panel-title">Interactive Poincaré Disk (𝔹<sub>s</sub>²) &amp; FB Geodesic Gate</div>
+                <span class="mono-tag cyan" id="poincare-regime-tag">Active Regime · Motion / Occlusion</span>
+              </div>
+            </div>
+
+            <div class="poincare-canvas-grid">
+              <div class="poincare-box">
+                <canvas id="poincare-disk-canvas"></canvas>
+                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.7rem; color:var(--text-muted); margin-top:4px;">
+                  <span>Bounded Ball R = 0.35 px</span>
+                  <span id="poincare-disp-readout">|d_res| = 0.21 px</span>
+                </div>
+              </div>
+              <div class="poincare-box">
+                <canvas id="poincare-gate-canvas"></canvas>
+                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.7rem; color:var(--text-muted); margin-top:4px;">
+                  <span>Cycle Conf. c<sub>fb</sub></span>
+                  <span id="poincare-gate-readout">g_fb = 1.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="poincare-controls">
+              <div>
+                <div class="tau-slider-meta" style="margin-bottom:6px;">
+                  <span>Cycle Confidence c<sub>fb</sub></span>
+                  <span id="cfb-val">0.48</span>
+                </div>
+                <input type="range" class="tech-slider" id="cfb-slider" min="0" max="1" step="0.01" value="0.48" style="width:100%;" />
+              </div>
+              <div>
+                <div class="tau-slider-meta" style="margin-bottom:6px;">
+                  <span>Anchor Separation Δ(p₀, pₙ)</span>
+                  <span id="sep-val">0.68</span>
+                </div>
+                <input type="range" class="tech-slider" id="sep-slider" min="0.15" max="0.92" step="0.01" value="0.68" style="width:100%;" />
+              </div>
+            </div>
+            <p class="hero-showcase-note">
+              Drag <strong>c<sub>fb</sub></strong> across <code>0.62 → 0.90</code> to see the geodesic gate smoothly
+              shut off refinement on clean static background pixels while preserving bounded hyperbolic correction
+              under heavy motion or occlusion.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5: INTERACTIVE DOWNSTREAM OBJECT DETECTION INSPECTOR
+         ================================================================ -->
+    <section class="section" id="detection">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-eyebrow">05 · Downstream Perception</div>
+          <h2 class="section-title">Live Faster R-CNN Detection Inspector (Real JSON Telemetry)</h2>
+          <p class="section-desc">
+            High-FPS spatiotemporal fidelity directly unlocks downstream perception. Inspect real Faster R-CNN
+            detections parsed live from <code>det_data.json</code> across four scenes and five pipelines—toggle
+            pseudo-GT overlays, highlight missed targets, zoom into dense regions, and adjust confidence thresholds.
+          </p>
+        </div>
+
+        <div class="glass-card det-shell reveal">
+          <div class="cmp-toolbar">
+            <div class="pill-group" id="det-scene-pills">
+              <button class="pill-btn active" data-det-scene="night">Night Market (6 Targets)</button>
+              <button class="pill-btn" data-det-scene="road">Road Pedestrians (3)</button>
+              <button class="pill-btn" data-det-scene="fog">Foggy Street (1)</button>
+              <button class="pill-btn" data-det-scene="plaza">Campus Plaza (2)</button>
+            </div>
+            <div class="pill-group" id="det-method-pills">
+              <button class="pill-btn active" data-det-method="ours">Ours (GaussianFusion)</button>
+              <button class="pill-btn" data-det-method="dcevo">DCEvo+warp</button>
+              <button class="pill-btn" data-det-method="cddfuse">CDDFuse+warp</button>
+              <button class="pill-btn" data-det-method="emma">EMMA+warp</button>
+              <button class="pill-btn amber" data-det-method="low">Low-FPS Hold</button>
+            </div>
+          </div>
+
+          <div class="det-layout">
+            <div class="det-canvas-stage" id="det-canvas-stage">
+              <canvas id="det-canvas" width="640" height="480"></canvas>
+              <div class="det-tooltip" id="det-tooltip"></div>
+            </div>
+
+            <div class="det-sidebar">
+              <div class="glass-card-subtle det-stat-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:600; font-size:0.9rem;" id="det-scene-title">Night Market</span>
+                  <span class="mono-tag cyan" id="det-tau-tag">τ = 6/8</span>
+                </div>
+                <div class="det-big-metrics">
+                  <div class="det-big-box">
+                    <div class="kpi-val cyan" id="det-iou-val">0.927</div>
+                    <div class="kpi-label">Matched Box IoU</div>
+                  </div>
+                  <div class="det-big-box">
+                    <div class="kpi-val sage" id="det-hit-val">6 / 6</div>
+                    <div class="kpi-label">Pseudo-GT Recall</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card-subtle det-stat-card">
+                <div style="font-weight:600; font-size:0.86rem; margin-bottom:6px;">Inspector Controls</div>
+                <div class="det-toggle-list">
+                  <label class="switch-row">
+                    <span>Zoom to Active Region</span>
+                    <input type="checkbox" id="det-crop-toggle" checked />
+                  </label>
+                  <label class="switch-row">
+                    <span>Show Missed Pseudo-GT (Dashed)</span>
+                    <input type="checkbox" id="det-gt-toggle" checked />
+                  </label>
+                  <label class="switch-row">
+                    <span>Show All Predicted Boxes</span>
+                    <input type="checkbox" id="det-pred-toggle" checked />
+                  </label>
+                  <div>
+                    <div class="tau-slider-meta" style="margin-bottom:5px;">
+                      <span>Min Confidence</span>
+                      <span id="det-conf-val">0.50</span>
+                    </div>
+                    <input type="range" class="tech-slider" id="det-conf-slider" min="0.50" max="0.95" step="0.01" value="0.50" style="width:100%;" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card-subtle det-stat-card">
+                <div style="font-weight:600; font-size:0.86rem;">All Pipelines on This Scene</div>
+                <table class="det-method-table" id="det-summary-table">
+                  <thead>
+                    <tr>
+                      <th>Pipeline</th>
+                      <th>Mean IoU</th>
+                      <th>Recall</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 6: QUANTITATIVE ANALYTICS DASHBOARD (SVG CHARTS)
+         ================================================================ -->
+    <section class="section" id="analytics">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-eyebrow">06 · Quantitative Evaluation</div>
+          <h2 class="section-title">Multi-τ Stability, Detection AP &amp; Per-Scene Analytics</h2>
+          <p class="section-desc">
+            Interactive charts summarizing our 30-clip multi-τ stability benchmark (630 frames), M3SVD downstream
+            object detection (3,613 objects), and per-scene PSNR evaluations. Hover data points for exact values.
+          </p>
+        </div>
+
+        <div class="glass-card charts-shell reveal">
+          <div class="cmp-toolbar" style="margin-bottom:8px;">
+            <div class="pill-group" id="chart-tab-pills">
+              <button class="pill-btn active" data-chart-tab="stability">30-Clip Multi-τ Stability</button>
+              <button class="pill-btn" data-chart-tab="detection-ap">M3SVD Detection AP &amp; Box IoU</button>
+              <button class="pill-btn" data-chart-tab="per-scene">Per-Scene PSNR Matrix</button>
+              <button class="pill-btn" data-chart-tab="zeroshot-sub">Zero-Shot Aerial / Ground / Animal</button>
+            </div>
+            <div class="pill-group" id="stability-subset-pills">
+              <button class="pill-btn active" data-subset="both">Full + Top-30% Motion</button>
+              <button class="pill-btn" data-subset="full">Full Frame Only</button>
+              <button class="pill-btn" data-subset="motion">Top-30% Motion Only</button>
+            </div>
+          </div>
+
+          <!-- Chart Panel 1: 30-Clip Multi-tau Stability -->
+          <div class="tab-panel active visible" id="chart-panel-stability">
+            <div class="chart-canvas-area">
+              <svg class="chart-svg" id="svg-stability"></svg>
+              <div class="chart-tooltip" id="tooltip-stability"></div>
+            </div>
+            <div class="chart-legend" id="legend-stability"></div>
+          </div>
+
+          <!-- Chart Panel 2: M3SVD Detection AP & Box Localization vs tau -->
+          <div class="tab-panel" id="chart-panel-detection-ap">
+            <div class="chart-two-col">
+              <div class="chart-canvas-area">
+                <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px; color:var(--text-secondary);">
+                  M3SVD Detection AP (3,613 objs) · <span style="color:#a4d6c2;">+10.4 pp mAP<sub>75</sub></span>
+                </div>
+                <svg class="chart-svg" id="svg-det-ap"></svg>
+                <div class="chart-tooltip" id="tooltip-det-ap"></div>
+              </div>
+              <div class="chart-canvas-area">
+                <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px; color:var(--text-secondary);">
+                  Matched Box Localization IoU vs. Query τ
+                </div>
+                <svg class="chart-svg" id="svg-box-iou"></svg>
+                <div class="chart-tooltip" id="tooltip-box-iou"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart Panel 3: Per-Scene PSNR Matrix -->
+          <div class="tab-panel" id="chart-panel-per-scene">
+            <div class="chart-canvas-area">
+              <svg class="chart-svg" id="svg-per-scene"></svg>
+              <div class="chart-tooltip" id="tooltip-per-scene"></div>
+            </div>
+            <div class="chart-legend" id="legend-per-scene"></div>
+          </div>
+
+          <!-- Chart Panel 4: In-House Zero-Shot Stratified Benchmark -->
+          <div class="tab-panel" id="chart-panel-zeroshot-sub">
+            <div class="chart-canvas-area">
+              <svg class="chart-svg" id="svg-zeroshot-sub"></svg>
+              <div class="chart-tooltip" id="tooltip-zeroshot-sub"></div>
+            </div>
+            <div class="chart-legend" id="legend-zeroshot-sub"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 7: ARCHITECTURE & PAPER FIGURES + BIBTEX
+         ================================================================ -->
+    <section class="section" id="figures">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-eyebrow">07 · Architecture &amp; Paper Visuals</div>
+          <h2 class="section-title">Complete Framework Diagrams &amp; Publication Plates</h2>
+          <p class="section-desc">
+            Browse all high-resolution paper figures with smooth fade transitions. Click any plate to open
+            the full-screen interactive lightbox.
+          </p>
+        </div>
+
+        <div class="glass-card fig-showcase reveal">
+          <div class="pill-group" id="fig-pills">
+            <button class="pill-btn active" data-fig="pipeline">Framework Architecture</button>
+            <button class="pill-btn" data-fig="motivation">Task Motivation</button>
+            <button class="pill-btn" data-fig="qual">Qualitative All-Scenes</button>
+            <button class="pill-btn" data-fig="zeroshot">Zero-Shot Aerial &amp; Animals</button>
+            <button class="pill-btn" data-fig="downstream">Downstream &amp; Stability</button>
+            <button class="pill-btn" data-fig="naive">Motion Crop Error Analysis</button>
+          </div>
+
+          <div class="fig-stage" id="fig-stage" title="Click to enlarge in lightbox">
+            <img id="fig-display-img" src="assets/figs/fig_pipeline.png" alt="GaussianFusion Framework Architecture" />
+          </div>
+
+          <div class="fig-caption-bar">
+            <p class="fig-caption-text" id="fig-caption-text">
+              <strong>Overall Architecture of GaussianFusion.</strong> Dual EDSR encoders + Focus-Remix CBAM feed a 2D Gaussian Synthesis Path (CGM, τ-FiLM, AOW, CRA Priors, 2D GS Splat) alongside a Physical Geometry Base (BFEC Evidence Routing, TSM, LBC, Single Fused-Domain Shift r<sub>c</sub>), refined by a cycle-gated Poincaré-Ball Sub-Pixel Refiner (𝔹<sub>s</sub>²).
+            </p>
+            <button class="action-btn" id="fig-zoom-btn" type="button">Inspect Full Resolution ↗</button>
+          </div>
+        </div>
+
+        <!-- BibTeX Citation Card -->
+        <div class="glass-card bibtex-card reveal" id="bibtex">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div class="panel-title">Citation (BibTeX)</div>
+              <span class="hero-showcase-note">Ready to customize with author list and venue details before publishing.</span>
+            </div>
+            <button class="action-btn primary" id="copy-bibtex-btn" type="button">Copy BibTeX</button>
+          </div>
+          <pre class="bibtex-code" id="bibtex-content">@article{gaussianfusion2026,
+  title     = {GaussianFusion: Joint Infrared-Visible Video Fusion and Continuous Temporal Interpolation via 2D Gaussian Splatting},
+  author    = {GaussianFusion Authors},
+  journal   = {arXiv preprint},
+  year      = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="brand-orb"></span>
+          <span><strong>GaussianFusion</strong> · GitHub Pages Project Showcase</span>
+        </div>
+        <div>Built with pure static HTML/CSS/Canvas · Zero runtime dependencies · Ready for GitHub Pages</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure Lightbox">
+    <div class="lightbox-content">
+      <div class="lightbox-head">
+        <span class="panel-title" id="lightbox-title">Figure Preview</span>
+        <button class="pill-btn" id="lightbox-close" type="button">✕ Close</button>
+      </div>
+      <div class="lightbox-img-wrap" id="lightbox-img-wrap">
+        <img id="lightbox-img" src="" alt="Enlarged figure preview" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
