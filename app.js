@@ -311,49 +311,10 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Hero Curtain Showcase + Auto Sweep
+     4. Hero Showcase (Removed in favor of Lead Motion GIF Gallery)
      ------------------------------------------------------------------------ */
   function initHeroShowcase() {
-    const curtain = createCurtain(
-      document.getElementById('hero-curtain'),
-      document.getElementById('hero-curtain-overlay'),
-      document.getElementById('hero-curtain-divider'),
-      52
-    );
-    const leftImg = document.getElementById('hero-left-img');
-    const leftBadge = document.getElementById('hero-left-badge');
-    const pills = document.querySelectorAll('#hero-baseline-pills .pill-btn');
-    const sweepBtn = document.getElementById('hero-sweep-btn');
-
-    pills.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        pills.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        fadeSwapImg(leftImg, btn.dataset.heroLeft, btn.dataset.heroLabel);
-        if (leftBadge) leftBadge.textContent = btn.dataset.heroLabel;
-      });
-    });
-
-    let sweeping = false;
-    let sweepPhase = 0;
-    function tickSweep() {
-      if (!sweeping) return;
-      if (!curtain.isDragging()) {
-        sweepPhase += 0.022;
-        const pct = 50 + Math.sin(sweepPhase) * 36;
-        curtain.setPos(pct);
-      }
-      requestAnimationFrame(tickSweep);
-    }
-
-    if (sweepBtn) {
-      sweepBtn.addEventListener('click', () => {
-        sweeping = !sweeping;
-        sweepBtn.classList.toggle('active', sweeping);
-        sweepBtn.textContent = sweeping ? 'Stop Sweep' : 'Auto Sweep';
-        if (sweeping) requestAnimationFrame(tickSweep);
-      });
-    }
+    // Lead Continuous-Motion GIF Gallery is initialized in initFiguresAndBibtex()
   }
 
   /* ------------------------------------------------------------------------

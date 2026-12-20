@@ -29,13 +29,13 @@
       <span class="nav-divider"></span>
       <ul class="nav-links" id="nav-links">
         <li><a href="#overview" class="active">Overview</a></li>
+        <li><a href="#motion-gallery">Motion GIFs</a></li>
         <li><a href="#temporal">Continuous τ</a></li>
         <li><a href="#qualitative">Benchmarks</a></li>
         <li><a href="#bfec">BFEC Lab</a></li>
         <li><a href="#geometry">Geometry &amp; 𝔹²</a></li>
         <li><a href="#detection">Detection</a></li>
         <li><a href="#analytics">Analytics</a></li>
-        <li><a href="#motion-gallery">Motion GIFs</a></li>
       </ul>
       <span class="nav-divider"></span>
       <button class="nav-particle-toggle" id="particle-toggle" type="button" title="Toggle 2D Gaussian Particle Field">
@@ -47,85 +47,115 @@
 
   <div class="page-shell" id="top">
     <!-- ================================================================
-         HERO SECTION
+         HERO SECTION + IMMEDIATE CONTINUOUS-MOTION GIF GALLERY
          ================================================================ -->
     <header class="hero" id="overview">
       <div class="container">
-        <div class="hero-grid">
-          <div class="reveal is-visible">
-            <div class="hero-badge-row">
-              <span class="mono-tag cyan">2D GS + Geometry + Poincaré 𝔹²</span>
-              <span class="mono-tag">Continuous τ ∈ (0, 1)</span>
-              <span class="mono-tag sage">Full-FPS Perception</span>
-            </div>
-
-            <h1 class="hero-title">GaussianFusion</h1>
-            <p class="hero-subtitle">
-              <strong>Joint Infrared–Visible Video Fusion &amp; Continuous Temporal Interpolation</strong>
-              from sparse paired anchors. Rather than dropping visible frames to match low-FPS thermal
-              sensors, GaussianFusion synthesizes ghost-free, high-FPS fused streams at arbitrary
-              timestamps <strong>τ ∈ (0, 1)</strong> for resilient all-weather downstream perception.
-            </p>
-
-            <div class="hero-actions">
-              <a href="#qualitative" class="action-btn primary">
-                <span>Explore Live Demos</span>
-                <span aria-hidden="true">↓</span>
-              </a>
-              <a href="#motion-gallery" class="action-btn">
-                <span>Continuous Motion GIFs</span>
-              </a>
-              <a href="#bibtex" class="action-btn">
-                <span>Cite BibTeX</span>
-              </a>
-            </div>
-
-            <div class="hero-kpi-grid">
-              <div class="kpi-tile">
-                <div class="kpi-val cyan" data-count-to="32.55" data-suffix=" dB" data-decimals="2">32.55 dB</div>
-                <div class="kpi-label">30-Clip Multi-τ Mean PSNR (+5.4 dB vs. SOTA)</div>
-              </div>
-              <div class="kpi-tile">
-                <div class="kpi-val sage" data-count-to="10.4" data-prefix="+" data-suffix=" pp" data-decimals="1">+10.4 pp</div>
-                <div class="kpi-label">Strict mAP<sub>75</sub> Gain (59.5% vs. 49.1% Hold)</div>
-              </div>
-              <div class="kpi-tile">
-                <div class="kpi-val amber" data-count-to="0.0143" data-decimals="4">0.0143</div>
-                <div class="kpi-label">Lowest Temporal Flicker D<sub>2</sub> across 630 frames</div>
-              </div>
-            </div>
+        <div class="hero-centered reveal is-visible">
+          <div class="hero-badge-row">
+            <span class="mono-tag cyan">2D GS + Geometry + Poincaré 𝔹²</span>
+            <span class="mono-tag">Continuous τ ∈ (0, 1)</span>
+            <span class="mono-tag sage">Full-FPS Perception</span>
           </div>
 
-          <!-- Hero Interactive Curtain Showcase -->
-          <div class="glass-card hero-showcase reveal reveal-delay-1 is-visible">
-            <div class="hero-showcase-top">
-              <div class="hero-showcase-title">
+          <h1 class="hero-title">GaussianFusion</h1>
+          <p class="hero-subtitle">
+            <strong>Joint Infrared–Visible Video Fusion &amp; Continuous Temporal Interpolation</strong>
+            from sparse paired anchors. Rather than dropping visible frames to match low-FPS thermal
+            sensors, GaussianFusion synthesizes ghost-free, high-FPS fused streams at arbitrary
+            timestamps <strong>τ ∈ (0, 1)</strong> for resilient all-weather downstream perception.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#motion-gallery" class="action-btn primary">
+              <span>Watch Continuous Motion GIFs</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a href="#qualitative" class="action-btn">
+              <span>Interactive Benchmarks</span>
+            </a>
+            <a href="#bibtex" class="action-btn">
+              <span>Cite BibTeX</span>
+            </a>
+          </div>
+
+          <div class="hero-kpi-grid">
+            <div class="kpi-tile">
+              <div class="kpi-val cyan" data-count-to="32.55" data-suffix=" dB" data-decimals="2">32.55 dB</div>
+              <div class="kpi-label">30-Clip Multi-τ Mean PSNR (+5.4 dB vs. SOTA)</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-val sage" data-count-to="10.4" data-prefix="+" data-suffix=" pp" data-decimals="1">+10.4 pp</div>
+              <div class="kpi-label">Strict mAP<sub>75</sub> Gain (59.5% vs. 49.1% Hold)</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-val amber" data-count-to="0.0143" data-decimals="4">0.0143</div>
+              <div class="kpi-label">Lowest Temporal Flicker D<sub>2</sub> across 630 frames</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lead Showcase: Live Continuous-Motion GIF Gallery -->
+        <div class="hero-motion-wrap" id="motion-gallery">
+          <div class="glass-card fig-showcase reveal is-visible">
+            <div class="cmp-toolbar" style="margin-bottom:4px;">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <span class="live-pulse"></span>
-                <span>Interactive High-Res Fusion Curtain (640×480)</span>
+                <span style="font-family:var(--font-display); font-weight:600; font-size:0.98rem;">
+                  Live Continuous-Motion Synthesis (4 Intervals · 33 Frames)
+                </span>
+                <span class="mono-tag cyan">5 Sparse Anchors → 33 Frames</span>
+                <span class="mono-tag amber">Gap N = 8 · Zero Intermediate GT</span>
               </div>
-              <div class="pill-group" id="hero-baseline-pills">
-                <button class="pill-btn active" data-hero-left="assets/cmp/bus640_low.jpg" data-hero-label="Low-FPS Hold">Low-FPS</button>
-                <button class="pill-btn" data-hero-left="assets/cmp/bus640_cddfuse.jpg" data-hero-label="CDDFuse+warp">CDDFuse</button>
-                <button class="pill-btn" data-hero-left="assets/bfec/bus_vis0.jpg" data-hero-label="Visible Anchor t₀">Visible</button>
-                <button class="pill-btn amber" data-hero-left="assets/bfec/bus_ir0.jpg" data-hero-label="Infrared Anchor t₀">Infrared</button>
+              <div class="pill-group" id="gif-pills">
+                <button class="pill-btn active" data-gif="bus">M3SVD · Campus Bus</button>
+                <button class="pill-btn" data-gif="night">M3SVD · Night Market</button>
+                <button class="pill-btn" data-gif="aerial_veh">Zero-Shot · Aerial Highway</button>
+                <button class="pill-btn sage" data-gif="animal">Zero-Shot · Unseen Animal</button>
               </div>
             </div>
 
-            <div class="curtain-stage" id="hero-curtain" data-pos="52">
-              <img class="curtain-img" id="hero-right-img" src="assets/cmp/bus640_ours.jpg" alt="GaussianFusion fused output" />
-              <div class="curtain-overlay" id="hero-curtain-overlay">
-                <img class="curtain-img" id="hero-left-img" src="assets/cmp/bus640_low.jpg" alt="Baseline comparison" />
-              </div>
-              <div class="curtain-divider" id="hero-curtain-divider">
-                <div class="curtain-handle">⇄</div>
-              </div>
-              <div class="curtain-label left" id="hero-left-badge">Low-FPS Hold</div>
-              <div class="curtain-label right">GaussianFusion (Ours)</div>
+            <div class="gif-cinema-stage" id="gif-cinema-stage" title="Click to enlarge in lightbox">
+              <img id="gif-display-img" src="assets/gifs/gif_bus.gif" alt="GaussianFusion continuous motion GIF" />
             </div>
 
-            <div class="hero-showcase-footer">
-              <span class="hero-showcase-note">Drag divider horizontally · Notice sharp calligraphy strokes &amp; thermal passenger inside bus doorway</span>
-              <button class="pill-btn" id="hero-sweep-btn" type="button">Auto Sweep</button>
+            <div class="fig-caption-bar">
+              <p class="fig-caption-text" id="gif-caption-text">
+                <strong>M3SVD Campus Bus (t = 56 → 88).</strong> Left: Low-FPS anchor holding freezes and jumps every 8 frames under fast bus translation. Right: GaussianFusion continuously synthesizes sharp calligraphy strokes, spinning thermal wheels, and the glowing interior passenger across all 4 intervals without seeing intermediate frames.
+              </p>
+              <button class="action-btn" id="gif-zoom-btn" type="button">Inspect Full Size ↗</button>
+            </div>
+
+            <!-- 4-Tile Live Motion Wall -->
+            <div class="gif-strip-grid" id="gif-strip-grid">
+              <button class="gif-thumb-card active" data-gif="bus" type="button">
+                <div class="gif-thumb-box"><img src="assets/gifs/gif_bus.gif" alt="Campus Bus GIF" /></div>
+                <div class="gif-thumb-meta">
+                  <span style="font-weight:600; color:var(--text-primary);">Campus Bus</span>
+                  <span class="mono-tag cyan">M3SVD</span>
+                </div>
+              </button>
+              <button class="gif-thumb-card" data-gif="night" type="button">
+                <div class="gif-thumb-box"><img src="assets/gifs/gif_night.gif" alt="Night Market GIF" /></div>
+                <div class="gif-thumb-meta">
+                  <span style="font-weight:600; color:var(--text-primary);">Night Market</span>
+                  <span class="mono-tag cyan">M3SVD</span>
+                </div>
+              </button>
+              <button class="gif-thumb-card" data-gif="aerial_veh" type="button">
+                <div class="gif-thumb-box"><img src="assets/gifs/gif_aerial_veh.gif" alt="Aerial Highway GIF" /></div>
+                <div class="gif-thumb-meta">
+                  <span style="font-weight:600; color:var(--text-primary);">Aerial Highway</span>
+                  <span class="mono-tag amber">Zero-Shot</span>
+                </div>
+              </button>
+              <button class="gif-thumb-card" data-gif="animal" type="button">
+                <div class="gif-thumb-box"><img src="assets/gifs/gif_animal.gif" alt="Unseen Animal GIF" /></div>
+                <div class="gif-thumb-meta">
+                  <span style="font-weight:600; color:var(--text-primary);">Unseen Animal</span>
+                  <span class="mono-tag sage">Zero-Shot</span>
+                </div>
+              </button>
             </div>
           </div>
         </div>
@@ -744,81 +774,12 @@
     </section>
 
     <!-- ================================================================
-         SECTION 7: CONTINUOUS MOTION GIF GALLERY + BIBTEX
+         CITATION (BIBTEX)
          ================================================================ -->
-    <section class="section" id="motion-gallery">
+    <section class="section" id="bibtex" style="padding-top:44px;">
       <div class="container">
-        <div class="section-header reveal">
-          <div class="section-eyebrow">07 · Continuous Motion Synthesis</div>
-          <h2 class="section-title">Live Continuous-Motion GIF Gallery (4 Intervals · 33 Frames)</h2>
-          <p class="section-desc">
-            Watch <strong>GaussianFusion</strong> synthesize full-FPS continuous motion directly from only
-            <strong>5 sparse anchor pairs</strong> across 4 consecutive <code>N=8</code> intervals (zero intermediate
-            ground-truth frames) side-by-side against conventional <strong>Low-FPS Anchor Hold (1/8× rate)</strong>
-            across M3SVD and our zero-shot aerial/ground multi-category benchmark.
-          </p>
-        </div>
-
-        <div class="glass-card fig-showcase reveal">
-          <div class="cmp-toolbar" style="margin-bottom:4px;">
-            <div class="pill-group" id="gif-pills">
-              <button class="pill-btn active" data-gif="bus">M3SVD · Campus Bus</button>
-              <button class="pill-btn" data-gif="night">M3SVD · Night Market</button>
-              <button class="pill-btn" data-gif="aerial_veh">Zero-Shot · Aerial Highway</button>
-              <button class="pill-btn sage" data-gif="animal">Zero-Shot · Unseen Animal</button>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <span class="mono-tag cyan">5 Sparse Anchors → 33 Frames</span>
-              <span class="mono-tag amber">Gap N = 8 · Seamless t₈ Seams</span>
-            </div>
-          </div>
-
-          <div class="gif-cinema-stage" id="gif-cinema-stage" title="Click to enlarge in lightbox">
-            <img id="gif-display-img" src="assets/gifs/gif_bus.gif" alt="GaussianFusion continuous motion GIF" />
-          </div>
-
-          <div class="fig-caption-bar">
-            <p class="fig-caption-text" id="gif-caption-text">
-              <strong>M3SVD Campus Bus (t = 56 → 88).</strong> Left: Low-FPS anchor holding freezes and jumps every 8 frames under fast bus translation. Right: GaussianFusion continuously synthesizes sharp calligraphy strokes, spinning thermal wheels, and the glowing interior passenger across all 4 intervals without seeing intermediate frames.
-            </p>
-            <button class="action-btn" id="gif-zoom-btn" type="button">Inspect Full Size ↗</button>
-          </div>
-
-          <!-- 4-Tile Live Motion Wall -->
-          <div class="gif-strip-grid" id="gif-strip-grid">
-            <button class="gif-thumb-card active" data-gif="bus" type="button">
-              <div class="gif-thumb-box"><img src="assets/gifs/gif_bus.gif" alt="Campus Bus GIF" loading="lazy" /></div>
-              <div class="gif-thumb-meta">
-                <span style="font-weight:600; color:var(--text-primary);">Campus Bus</span>
-                <span class="mono-tag cyan">M3SVD</span>
-              </div>
-            </button>
-            <button class="gif-thumb-card" data-gif="night" type="button">
-              <div class="gif-thumb-box"><img src="assets/gifs/gif_night.gif" alt="Night Market GIF" loading="lazy" /></div>
-              <div class="gif-thumb-meta">
-                <span style="font-weight:600; color:var(--text-primary);">Night Market</span>
-                <span class="mono-tag cyan">M3SVD</span>
-              </div>
-            </button>
-            <button class="gif-thumb-card" data-gif="aerial_veh" type="button">
-              <div class="gif-thumb-box"><img src="assets/gifs/gif_aerial_veh.gif" alt="Aerial Highway GIF" loading="lazy" /></div>
-              <div class="gif-thumb-meta">
-                <span style="font-weight:600; color:var(--text-primary);">Aerial Highway</span>
-                <span class="mono-tag amber">Zero-Shot</span>
-              </div>
-            </button>
-            <button class="gif-thumb-card" data-gif="animal" type="button">
-              <div class="gif-thumb-box"><img src="assets/gifs/gif_animal.gif" alt="Unseen Animal GIF" loading="lazy" /></div>
-              <div class="gif-thumb-meta">
-                <span style="font-weight:600; color:var(--text-primary);">Unseen Animal</span>
-                <span class="mono-tag sage">Zero-Shot</span>
-              </div>
-            </button>
-          </div>
-        </div>
-
         <!-- BibTeX Citation Card -->
-        <div class="glass-card bibtex-card reveal" id="bibtex">
+        <div class="glass-card bibtex-card reveal" style="margin-top:0;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
             <div>
               <div class="panel-title">Citation (BibTeX)</div>
