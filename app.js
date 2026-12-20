@@ -669,7 +669,7 @@
     );
 
     let currentScene = 'bus';
-    let currentRes = 'full';
+    let currentRes = 'zoom';
     let matrixRes = 'full';
 
     function methodName(id) {
