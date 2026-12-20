@@ -2095,60 +2095,52 @@
   }
 
   function initFiguresAndBibtex() {
-    const FIGS = {
-      pipeline: {
-        title: 'Overall Architecture of GaussianFusion',
-        src: 'assets/figs/fig_pipeline.png',
-        caption: '<strong>Overall Architecture of GaussianFusion.</strong> Dual EDSR encoders + Focus-Remix CBAM feed a 2D Gaussian Synthesis Path (CGM, τ-FiLM, AOW, CRA Priors, 2D GS Splat) alongside a Physical Geometry Base (BFEC Evidence Routing, TSM, LBC, Single Fused-Domain Shift r<sub>c</sub>), refined by a cycle-gated Poincaré-Ball Sub-Pixel Refiner (𝔹<sub>s</sub>²).'
+    const GIFS = {
+      bus: {
+        title: 'M3SVD · Campus Bus Continuous Motion (4 Intervals, 33 Frames)',
+        src: 'assets/gifs/gif_bus.gif',
+        caption: '<strong>M3SVD Campus Bus (t = 56 → 88).</strong> Left: Low-FPS anchor holding freezes and jumps every 8 frames under fast bus translation. Right: GaussianFusion continuously synthesizes sharp calligraphy strokes, spinning thermal wheels, and the glowing interior passenger across all 4 intervals without seeing intermediate frames.'
       },
-      motivation: {
-        title: 'Motivation: Joint Fusion & Continuous Temporal Interpolation',
-        src: 'assets/figs/fig_motivation.png',
-        caption: '<strong>Motivation.</strong> Conventional IVIF drops high-FPS visible frames to synchronize with low-FPS infrared streams, causing temporal aliasing and tracking lag. GaussianFusion directly queries continuous τ ∈ (0, 1) from sparse anchors to deliver full-FPS perception.'
+      night: {
+        title: 'M3SVD · Night Market Continuous Motion (4 Intervals, 33 Frames)',
+        src: 'assets/gifs/gif_night.gif',
+        caption: '<strong>M3SVD Night Market (t = 206 → 238).</strong> Dense nighttime pedestrians and cyclists moving through low-light clutter. BFEC routes flow toward crisp thermal cues while 2D Gaussian splatting maintains smooth, flicker-free pedestrian strides across consecutive anchor seams.'
       },
-      qual: {
-        title: 'Qualitative Benchmark Plate Across M3SVD & HDO',
-        src: 'assets/figs/fig_qual_all.jpg',
-        caption: '<strong>All-Scenes Qualitative Comparison.</strong> Full-frame and 3.6× zoomed comparisons against CDDFuse, EMMA, DCEvo†, UniVF†, and TemCoCo† alongside 9-slice temporal slit-scans (τ: 0.1 → 0.9).'
+      aerial_veh: {
+        title: 'Zero-Shot · Aerial Night Highway Continuous Motion (4 Intervals, 33 Frames)',
+        src: 'assets/gifs/gif_aerial_veh.gif',
+        caption: '<strong>Zero-Shot Aerial Highway (t = 352 → 384, unseen elevation).</strong> Without fine-tuning, GaussianFusion smoothly tracks fast highway vehicles through intense streetlight glare from an unseen overhead viewpoint (35.98 dB aerial mean PSNR).'
       },
-      zeroshot: {
-        title: 'In-House Zero-Shot Benchmark: Aerial/Ground & Unseen Animals',
-        src: 'assets/figs/fig_zeroshot_sub.jpg',
-        caption: '<strong>Zero-Shot Multi-Perspective &amp; Multi-Category Generalization.</strong> Evaluated zero-shot on 13 registered in-house clips (65 pairs): Aerial pedestrian (35.65 dB), Aerial vehicle (28.02 dB), Ground glare vehicle (28.23 dB), and Ground unseen animal (23.20 dB), achieving 31.02 dB overall (+4.54–8.94 dB over baselines, 13/13 clips).'
-      },
-      downstream: {
-        title: 'Downstream Faster R-CNN Detection & 30-Clip Multi-τ Stability',
-        src: 'assets/figs/fig_downstream_stability.jpg',
-        caption: '<strong>Downstream Perception & Multi-τ Stability.</strong> GaussianFusion achieves +10.4 pp strict mAP<sub>75</sub> over Low-FPS Hold, maintains consistent matched box IoU across all τ, and leads 30-clip PSNR by +5.4 dB with lowest temporal flicker D<sub>2</sub>.'
-      },
-      naive: {
-        title: 'Strongest-Motion Window Crop Error Analysis',
-        src: 'assets/figs/fig_naive_warp.jpg',
-        caption: '<strong>Motion-Window Error Analysis.</strong> Crop placed on the strongest motion energy window comparing average/mask naive warping (crop PSNR 11.27 dB) against our model (crop PSNR 22.77 dB, 4.5× lower absolute error).'
+      animal: {
+        title: 'Zero-Shot · Unseen Animal Category Continuous Motion (4 Intervals, 33 Frames)',
+        src: 'assets/gifs/gif_animal.gif',
+        caption: '<strong>Zero-Shot Unseen Animal (t = 280 → 312, unseen semantic class).</strong> Walking bird completely absent from M3SVD/HDO training data. GaussianFusion renders smooth, ghost-free continuous gait motion (29.38 dB animal-split PSNR, 0.0381 LPIPS), confirming category-agnostic geometric transport.'
       }
     };
 
-    const pills = document.querySelectorAll('#fig-pills .pill-btn');
-    const displayImg = document.getElementById('fig-display-img');
-    const captionEl = document.getElementById('fig-caption-text');
-    const figStage = document.getElementById('fig-stage');
-    const zoomBtn = document.getElementById('fig-zoom-btn');
-    let curFig = 'pipeline';
+    const pills = document.querySelectorAll('#gif-pills .pill-btn');
+    const thumbCards = document.querySelectorAll('#gif-strip-grid .gif-thumb-card');
+    const displayImg = document.getElementById('gif-display-img');
+    const captionEl = document.getElementById('gif-caption-text');
+    const cinemaStage = document.getElementById('gif-cinema-stage');
+    const zoomBtn = document.getElementById('gif-zoom-btn');
+    let curGif = 'bus';
 
-    pills.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        pills.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        curFig = btn.dataset.fig;
-        const f = FIGS[curFig];
-        fadeSwapImg(displayImg, f.src, f.title);
-        if (captionEl) captionEl.innerHTML = f.caption;
-      });
-    });
+    function selectGif(key) {
+      curGif = key;
+      const g = GIFS[key];
+      pills.forEach((b) => b.classList.toggle('active', b.dataset.gif === key));
+      thumbCards.forEach((c) => c.classList.toggle('active', c.dataset.gif === key));
+      fadeSwapImg(displayImg, g.src, g.title);
+      if (captionEl) captionEl.innerHTML = g.caption;
+    }
 
-    const openCurFig = () => openLightbox(FIGS[curFig].src, FIGS[curFig].title, false);
-    if (figStage) figStage.addEventListener('click', openCurFig);
-    if (zoomBtn) zoomBtn.addEventListener('click', openCurFig);
+    pills.forEach((btn) => btn.addEventListener('click', () => selectGif(btn.dataset.gif)));
+    thumbCards.forEach((card) => card.addEventListener('click', () => selectGif(card.dataset.gif)));
+
+    const openCurGif = () => openLightbox(GIFS[curGif].src, GIFS[curGif].title, true);
+    if (cinemaStage) cinemaStage.addEventListener('click', openCurGif);
+    if (zoomBtn) zoomBtn.addEventListener('click', openCurGif);
 
     if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
     if (lightboxEl) {

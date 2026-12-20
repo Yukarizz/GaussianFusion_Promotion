@@ -35,7 +35,7 @@
         <li><a href="#geometry">Geometry &amp; 𝔹²</a></li>
         <li><a href="#detection">Detection</a></li>
         <li><a href="#analytics">Analytics</a></li>
-        <li><a href="#figures">Figures</a></li>
+        <li><a href="#motion-gallery">Motion GIFs</a></li>
       </ul>
       <span class="nav-divider"></span>
       <button class="nav-particle-toggle" id="particle-toggle" type="button" title="Toggle 2D Gaussian Particle Field">
@@ -72,8 +72,8 @@
                 <span>Explore Live Demos</span>
                 <span aria-hidden="true">↓</span>
               </a>
-              <a href="#figures" class="action-btn">
-                <span>Architecture &amp; Figures</span>
+              <a href="#motion-gallery" class="action-btn">
+                <span>Continuous Motion GIFs</span>
               </a>
               <a href="#bibtex" class="action-btn">
                 <span>Cite BibTeX</span>
@@ -744,38 +744,76 @@
     </section>
 
     <!-- ================================================================
-         SECTION 7: ARCHITECTURE & PAPER FIGURES + BIBTEX
+         SECTION 7: CONTINUOUS MOTION GIF GALLERY + BIBTEX
          ================================================================ -->
-    <section class="section" id="figures">
+    <section class="section" id="motion-gallery">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-eyebrow">07 · Architecture &amp; Paper Visuals</div>
-          <h2 class="section-title">Complete Framework Diagrams &amp; Publication Plates</h2>
+          <div class="section-eyebrow">07 · Continuous Motion Synthesis</div>
+          <h2 class="section-title">Live Continuous-Motion GIF Gallery (4 Intervals · 33 Frames)</h2>
           <p class="section-desc">
-            Browse all high-resolution paper figures with smooth fade transitions. Click any plate to open
-            the full-screen interactive lightbox.
+            Watch <strong>GaussianFusion</strong> synthesize full-FPS continuous motion directly from only
+            <strong>5 sparse anchor pairs</strong> across 4 consecutive <code>N=8</code> intervals (zero intermediate
+            ground-truth frames) side-by-side against conventional <strong>Low-FPS Anchor Hold (1/8× rate)</strong>
+            across M3SVD and our zero-shot aerial/ground multi-category benchmark.
           </p>
         </div>
 
         <div class="glass-card fig-showcase reveal">
-          <div class="pill-group" id="fig-pills">
-            <button class="pill-btn active" data-fig="pipeline">Framework Architecture</button>
-            <button class="pill-btn" data-fig="motivation">Task Motivation</button>
-            <button class="pill-btn" data-fig="qual">Qualitative All-Scenes</button>
-            <button class="pill-btn" data-fig="zeroshot">Zero-Shot Aerial &amp; Animals</button>
-            <button class="pill-btn" data-fig="downstream">Downstream &amp; Stability</button>
-            <button class="pill-btn" data-fig="naive">Motion Crop Error Analysis</button>
+          <div class="cmp-toolbar" style="margin-bottom:4px;">
+            <div class="pill-group" id="gif-pills">
+              <button class="pill-btn active" data-gif="bus">M3SVD · Campus Bus</button>
+              <button class="pill-btn" data-gif="night">M3SVD · Night Market</button>
+              <button class="pill-btn" data-gif="aerial_veh">Zero-Shot · Aerial Highway</button>
+              <button class="pill-btn sage" data-gif="animal">Zero-Shot · Unseen Animal</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="mono-tag cyan">5 Sparse Anchors → 33 Frames</span>
+              <span class="mono-tag amber">Gap N = 8 · Seamless t₈ Seams</span>
+            </div>
           </div>
 
-          <div class="fig-stage" id="fig-stage" title="Click to enlarge in lightbox">
-            <img id="fig-display-img" src="assets/figs/fig_pipeline.png" alt="GaussianFusion Framework Architecture" />
+          <div class="gif-cinema-stage" id="gif-cinema-stage" title="Click to enlarge in lightbox">
+            <img id="gif-display-img" src="assets/gifs/gif_bus.gif" alt="GaussianFusion continuous motion GIF" />
           </div>
 
           <div class="fig-caption-bar">
-            <p class="fig-caption-text" id="fig-caption-text">
-              <strong>Overall Architecture of GaussianFusion.</strong> Dual EDSR encoders + Focus-Remix CBAM feed a 2D Gaussian Synthesis Path (CGM, τ-FiLM, AOW, CRA Priors, 2D GS Splat) alongside a Physical Geometry Base (BFEC Evidence Routing, TSM, LBC, Single Fused-Domain Shift r<sub>c</sub>), refined by a cycle-gated Poincaré-Ball Sub-Pixel Refiner (𝔹<sub>s</sub>²).
+            <p class="fig-caption-text" id="gif-caption-text">
+              <strong>M3SVD Campus Bus (t = 56 → 88).</strong> Left: Low-FPS anchor holding freezes and jumps every 8 frames under fast bus translation. Right: GaussianFusion continuously synthesizes sharp calligraphy strokes, spinning thermal wheels, and the glowing interior passenger across all 4 intervals without seeing intermediate frames.
             </p>
-            <button class="action-btn" id="fig-zoom-btn" type="button">Inspect Full Resolution ↗</button>
+            <button class="action-btn" id="gif-zoom-btn" type="button">Inspect Full Size ↗</button>
+          </div>
+
+          <!-- 4-Tile Live Motion Wall -->
+          <div class="gif-strip-grid" id="gif-strip-grid">
+            <button class="gif-thumb-card active" data-gif="bus" type="button">
+              <div class="gif-thumb-box"><img src="assets/gifs/gif_bus.gif" alt="Campus Bus GIF" loading="lazy" /></div>
+              <div class="gif-thumb-meta">
+                <span style="font-weight:600; color:var(--text-primary);">Campus Bus</span>
+                <span class="mono-tag cyan">M3SVD</span>
+              </div>
+            </button>
+            <button class="gif-thumb-card" data-gif="night" type="button">
+              <div class="gif-thumb-box"><img src="assets/gifs/gif_night.gif" alt="Night Market GIF" loading="lazy" /></div>
+              <div class="gif-thumb-meta">
+                <span style="font-weight:600; color:var(--text-primary);">Night Market</span>
+                <span class="mono-tag cyan">M3SVD</span>
+              </div>
+            </button>
+            <button class="gif-thumb-card" data-gif="aerial_veh" type="button">
+              <div class="gif-thumb-box"><img src="assets/gifs/gif_aerial_veh.gif" alt="Aerial Highway GIF" loading="lazy" /></div>
+              <div class="gif-thumb-meta">
+                <span style="font-weight:600; color:var(--text-primary);">Aerial Highway</span>
+                <span class="mono-tag amber">Zero-Shot</span>
+              </div>
+            </button>
+            <button class="gif-thumb-card" data-gif="animal" type="button">
+              <div class="gif-thumb-box"><img src="assets/gifs/gif_animal.gif" alt="Unseen Animal GIF" loading="lazy" /></div>
+              <div class="gif-thumb-meta">
+                <span style="font-weight:600; color:var(--text-primary);">Unseen Animal</span>
+                <span class="mono-tag sage">Zero-Shot</span>
+              </div>
+            </button>
           </div>
         </div>
 
