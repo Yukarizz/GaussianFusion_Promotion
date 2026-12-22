@@ -1592,7 +1592,7 @@ input[type="range"].tech-slider::-webkit-slider-thumb:hover {
 
 .gif-cinema-stage img {
   width: 100%;
-  max-height: 480px;
+  max-height: 620px;
   object-fit: contain;
   margin: 0 auto;
   display: block;
@@ -1637,7 +1637,7 @@ input[type="range"].tech-slider::-webkit-slider-thumb:hover {
   overflow: hidden;
   border: 1px solid rgba(176, 198, 220, 0.1);
   background: #070a10;
-  aspect-ratio: 16 / 7;
+  aspect-ratio: 6 / 5;
 }
 
 .gif-thumb-box img {

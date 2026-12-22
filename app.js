@@ -2058,24 +2058,24 @@
   function initFiguresAndBibtex() {
     const GIFS = {
       bus: {
-        title: 'M3SVD · Campus Bus Continuous Motion (4 Intervals, 33 Frames)',
+        title: 'M3SVD · Campus Bus — 4-Stream Temporal Restoration & 4× SR (30 → 120 FPS)',
         src: 'assets/gifs/gif_bus.gif',
-        caption: '<strong>M3SVD Campus Bus (t = 56 → 88).</strong> Left: Low-FPS anchor holding freezes and jumps every 8 frames under fast bus translation. Right: GaussianFusion continuously synthesizes sharp calligraphy strokes, spinning thermal wheels, and the glowing interior passenger across all 4 intervals without seeing intermediate frames.'
+        caption: '<strong>M3SVD Campus Bus (t = 56 → 72, 0.25× synchronized slow-mo).</strong> Simultaneously compares: (1) Original 30 FPS fused reference, (2) 8× temporally subsampled Low-FPS input (3.75 FPS hold), (3) GaussianFusion 8× restoration from only 3 sparse anchors back to 30 FPS, and (4) GaussianFusion 4× temporal super-resolution from 30 FPS to continuous 120 FPS (updating every sub-frame tick).'
       },
       night: {
-        title: 'M3SVD · Night Market Continuous Motion (4 Intervals, 33 Frames)',
+        title: 'M3SVD · Night Market — 4-Stream Temporal Restoration & 4× SR (30 → 120 FPS)',
         src: 'assets/gifs/gif_night.gif',
-        caption: '<strong>M3SVD Night Market (t = 206 → 238).</strong> Dense nighttime pedestrians and cyclists moving through low-light clutter. BFEC routes flow toward crisp thermal cues while 2D Gaussian splatting maintains smooth, flicker-free pedestrian strides across consecutive anchor seams.'
+        caption: '<strong>M3SVD Night Market (t = 214 → 230, 0.25× synchronized slow-mo).</strong> Under nighttime pedestrian clutter, GaussianFusion restores sparse 3.75 FPS anchors back to original 30 FPS cadence (Panel 3) and further super-resolves 30 FPS into ultra-smooth 120 FPS sub-frame motion (Panel 4).'
       },
       aerial_veh: {
-        title: 'Zero-Shot · Aerial Night Highway Continuous Motion (4 Intervals, 33 Frames)',
+        title: 'Zero-Shot · Aerial Highway — 4-Stream Temporal Restoration & 4× SR (30 → 120 FPS)',
         src: 'assets/gifs/gif_aerial_veh.gif',
-        caption: '<strong>Zero-Shot Aerial Highway (t = 352 → 384, unseen elevation).</strong> Without fine-tuning, GaussianFusion smoothly tracks fast highway vehicles through intense streetlight glare from an unseen overhead viewpoint (35.98 dB aerial mean PSNR).'
+        caption: '<strong>Zero-Shot Aerial Highway (t = 356 → 372, unseen overhead elevation).</strong> Without fine-tuning, GaussianFusion eliminates 3.75 FPS highway jump-lag (Panel 3) and generates silky-smooth 120 FPS continuous vehicle trajectories through streetlight glare (Panel 4).'
       },
       animal: {
-        title: 'Zero-Shot · Unseen Animal Category Continuous Motion (4 Intervals, 33 Frames)',
+        title: 'Zero-Shot · Unseen Animal — 4-Stream Temporal Restoration & 4× SR (30 → 120 FPS)',
         src: 'assets/gifs/gif_animal.gif',
-        caption: '<strong>Zero-Shot Unseen Animal (t = 280 → 312, unseen semantic class).</strong> Walking bird completely absent from M3SVD/HDO training data. GaussianFusion renders smooth, ghost-free continuous gait motion (29.38 dB animal-split PSNR, 0.0381 LPIPS), confirming category-agnostic geometric transport.'
+        caption: '<strong>Zero-Shot Unseen Animal (t = 288 → 304, unseen semantic class).</strong> Walking pigeons absent from training data: Panel 3 recovers smooth 30 FPS strides from 3.75 FPS anchors, while Panel 4 unlocks 4× temporal super-resolution (120 FPS) visibly smoother than even the original 30 FPS recording.'
       }
     };
 

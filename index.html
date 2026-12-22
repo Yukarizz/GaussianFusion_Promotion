@@ -99,13 +99,15 @@
         <div class="hero-motion-wrap" id="motion-gallery">
           <div class="glass-card fig-showcase reveal is-visible">
             <div class="cmp-toolbar" style="margin-bottom:4px;">
-              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="live-pulse"></span>
                 <span style="font-family:var(--font-display); font-weight:600; font-size:0.98rem;">
-                  Live Continuous-Motion Synthesis (4 Intervals · 33 Frames)
+                  4-Stream Synchronized Temporal Comparison (0.25× Slow-Mo Playback)
                 </span>
-                <span class="mono-tag cyan">5 Sparse Anchors → 33 Frames</span>
-                <span class="mono-tag amber">Gap N = 8 · Zero Intermediate GT</span>
+                <span class="mono-tag">1. Orig 30 FPS</span>
+                <span class="mono-tag amber">2. Low 3.75 FPS</span>
+                <span class="mono-tag cyan">3. Ours 3.75→30 FPS</span>
+                <span class="mono-tag sage">4. Ours 30→120 FPS SR</span>
               </div>
               <div class="pill-group" id="gif-pills">
                 <button class="pill-btn active" data-gif="bus">M3SVD · Campus Bus</button>
@@ -116,12 +118,12 @@
             </div>
 
             <div class="gif-cinema-stage" id="gif-cinema-stage" title="Click to enlarge in lightbox">
-              <img id="gif-display-img" src="assets/gifs/gif_bus.gif" alt="GaussianFusion continuous motion GIF" />
+              <img id="gif-display-img" src="assets/gifs/gif_bus.gif" alt="GaussianFusion 4-stream temporal restoration and super-resolution GIF" />
             </div>
 
             <div class="fig-caption-bar">
               <p class="fig-caption-text" id="gif-caption-text">
-                <strong>M3SVD Campus Bus (t = 56 → 88).</strong> Left: Low-FPS anchor holding freezes and jumps every 8 frames under fast bus translation. Right: GaussianFusion continuously synthesizes sharp calligraphy strokes, spinning thermal wheels, and the glowing interior passenger across all 4 intervals without seeing intermediate frames.
+                <strong>M3SVD Campus Bus (t = 56 → 72, 0.25× synchronized slow-mo).</strong> Simultaneously compares: (1) Original 30 FPS fused reference, (2) 8× temporally subsampled Low-FPS input (3.75 FPS hold), (3) GaussianFusion 8× restoration from only 3 sparse anchors back to 30 FPS, and (4) GaussianFusion 4× temporal super-resolution from 30 FPS to continuous 120 FPS (updating every sub-frame tick).
               </p>
               <button class="action-btn" id="gif-zoom-btn" type="button">Inspect Full Size ↗</button>
             </div>
