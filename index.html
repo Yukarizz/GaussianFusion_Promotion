@@ -102,12 +102,12 @@
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="live-pulse"></span>
                 <span style="font-family:var(--font-display); font-weight:600; font-size:0.98rem;">
-                  4-Stream Synchronized Temporal Comparison (0.25× Slow-Mo Playback)
+                  4-Stream Synchronized Comparison (4 Intervals · 97 Frames · 6.3s)
                 </span>
-                <span class="mono-tag">1. Orig 30 FPS</span>
-                <span class="mono-tag amber">2. Low 3.75 FPS</span>
+                <span class="mono-tag">1. Orig 30 FPS (3×3 Vis/IR)</span>
+                <span class="mono-tag amber">2. Low 3.75 FPS (3×3)</span>
                 <span class="mono-tag cyan">3. Ours 3.75→30 FPS</span>
-                <span class="mono-tag sage">4. Ours 30→120 FPS SR</span>
+                <span class="mono-tag sage">4. Ours 30→90 FPS SR</span>
               </div>
               <div class="pill-group" id="gif-pills">
                 <button class="pill-btn active" data-gif="bus">M3SVD · Campus Bus</button>
@@ -118,12 +118,12 @@
             </div>
 
             <div class="gif-cinema-stage" id="gif-cinema-stage" title="Click to enlarge in lightbox">
-              <img id="gif-display-img" src="assets/gifs/gif_bus.gif" alt="GaussianFusion 4-stream temporal restoration and super-resolution GIF" />
+              <img id="gif-display-img" src="assets/gifs/gif_bus.gif" alt="GaussianFusion 4-stream 3x3 Vis/IR mosaic restoration and temporal super-resolution GIF" />
             </div>
 
             <div class="fig-caption-bar">
               <p class="fig-caption-text" id="gif-caption-text">
-                <strong>M3SVD Campus Bus (t = 56 → 72, 0.25× synchronized slow-mo).</strong> Simultaneously compares: (1) Original 30 FPS fused reference, (2) 8× temporally subsampled Low-FPS input (3.75 FPS hold), (3) GaussianFusion 8× restoration from only 3 sparse anchors back to 30 FPS, and (4) GaussianFusion 4× temporal super-resolution from 30 FPS to continuous 120 FPS (updating every sub-frame tick).
+                <strong>M3SVD Campus Bus (t = 56 → 88, 4 intervals, 0.33× slow-mo).</strong> Top row shows raw un-fused bimodal inputs via a 3×3 alternating Visible/IR checkerboard at (1) Original 30 FPS and (2) 8× subsampled Low-FPS 3.75 FPS. Bottom row shows GaussianFusion seamlessly fusing &amp; restoring (3) 3.75→30 FPS from only 5 sparse anchors, and (4) 3× temporal super-resolution from 30→90 FPS updating every sub-frame tick.
               </p>
               <button class="action-btn" id="gif-zoom-btn" type="button">Inspect Full Size ↗</button>
             </div>

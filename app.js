@@ -2058,24 +2058,24 @@
   function initFiguresAndBibtex() {
     const GIFS = {
       bus: {
-        title: 'M3SVD · Campus Bus — 4-Stream Temporal Restoration & 4× SR (30 → 120 FPS)',
+        title: 'M3SVD · Campus Bus — 3×3 Raw Vis/IR vs. 8× Restore (30 FPS) & 3× Temp. SR (90 FPS)',
         src: 'assets/gifs/gif_bus.gif',
-        caption: '<strong>M3SVD Campus Bus (t = 56 → 72, 0.25× synchronized slow-mo).</strong> Simultaneously compares: (1) Original 30 FPS fused reference, (2) 8× temporally subsampled Low-FPS input (3.75 FPS hold), (3) GaussianFusion 8× restoration from only 3 sparse anchors back to 30 FPS, and (4) GaussianFusion 4× temporal super-resolution from 30 FPS to continuous 120 FPS (updating every sub-frame tick).'
+        caption: '<strong>M3SVD Campus Bus (t = 56 → 88, 4 intervals, 0.33× slow-mo).</strong> Top row shows raw un-fused bimodal inputs via a 3×3 alternating Visible/IR checkerboard at (1) Original 30 FPS and (2) 8× subsampled Low-FPS 3.75 FPS. Bottom row shows GaussianFusion seamlessly fusing &amp; restoring (3) 3.75→30 FPS from only 5 sparse anchors, and (4) 3× temporal super-resolution from 30→90 FPS updating every sub-frame tick.'
       },
       night: {
-        title: 'M3SVD · Night Market — 4-Stream Temporal Restoration & 4× SR (30 → 120 FPS)',
+        title: 'M3SVD · Night Market — 3×3 Raw Vis/IR vs. 8× Restore (30 FPS) & 3× Temp. SR (90 FPS)',
         src: 'assets/gifs/gif_night.gif',
-        caption: '<strong>M3SVD Night Market (t = 214 → 230, 0.25× synchronized slow-mo).</strong> Under nighttime pedestrian clutter, GaussianFusion restores sparse 3.75 FPS anchors back to original 30 FPS cadence (Panel 3) and further super-resolves 30 FPS into ultra-smooth 120 FPS sub-frame motion (Panel 4).'
+        caption: '<strong>M3SVD Night Market (t = 206 → 238, 4 intervals, 0.33× slow-mo).</strong> Top row displays raw 3×3 Visible/IR blocks (30 FPS vs. 3.75 FPS hold). Bottom row shows GaussianFusion jointly fusing thermal pedestrians with RGB context at restored 30 FPS (Panel 3) and super-resolved 90 FPS (Panel 4).'
       },
       aerial_veh: {
-        title: 'Zero-Shot · Aerial Highway — 4-Stream Temporal Restoration & 4× SR (30 → 120 FPS)',
+        title: 'Zero-Shot · Aerial Highway — 3×3 Raw Vis/IR vs. 8× Restore (30 FPS) & 3× Temp. SR (90 FPS)',
         src: 'assets/gifs/gif_aerial_veh.gif',
-        caption: '<strong>Zero-Shot Aerial Highway (t = 356 → 372, unseen overhead elevation).</strong> Without fine-tuning, GaussianFusion eliminates 3.75 FPS highway jump-lag (Panel 3) and generates silky-smooth 120 FPS continuous vehicle trajectories through streetlight glare (Panel 4).'
+        caption: '<strong>Zero-Shot Aerial Highway (t = 352 → 384, unseen overhead elevation).</strong> Raw 3×3 Visible/IR inputs (top) contrast directly against GaussianFusion’s seamless zero-shot fused restoration at 30 FPS (Panel 3) and ultra-smooth 90 FPS temporal super-resolution through highway glare (Panel 4).'
       },
       animal: {
-        title: 'Zero-Shot · Unseen Animal — 4-Stream Temporal Restoration & 4× SR (30 → 120 FPS)',
+        title: 'Zero-Shot · Unseen Animal — 3×3 Raw Vis/IR vs. 8× Restore (30 FPS) & 3× Temp. SR (90 FPS)',
         src: 'assets/gifs/gif_animal.gif',
-        caption: '<strong>Zero-Shot Unseen Animal (t = 288 → 304, unseen semantic class).</strong> Walking pigeons absent from training data: Panel 3 recovers smooth 30 FPS strides from 3.75 FPS anchors, while Panel 4 unlocks 4× temporal super-resolution (120 FPS) visibly smoother than even the original 30 FPS recording.'
+        caption: '<strong>Zero-Shot Unseen Animal (t = 280 → 312, unseen semantic class).</strong> Top row shows raw 3×3 Visible/IR blocks of walking pigeons; bottom row demonstrates category-agnostic fusion + 8× temporal restoration (30 FPS) and 3× temporal super-resolution (90 FPS) smoother than the original recording.'
       }
     };
 
